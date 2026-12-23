@@ -20,7 +20,7 @@ module.exports=async function(fn){
  async function page(path,width=1280,height=720){
  const p=await browser.newPage({viewport:{width,height}})
  p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
- p.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
+ p.on('console',e=>{if(e.type()==='error'&&!e.text().includes('ERR_FAILED'))errors.push(e.text())})
  await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
  await p.goto(base+path,{waitUntil:'domcontentloaded'})
  await p.waitForSelector('main[data-scene]',{state:'attached',timeout:12000})

@@ -28,7 +28,7 @@ require('./common.cjs')(async({cmd,post,page,wait,key,snapshot,assert,story})=>{
  await cmd('start',1);await at('6c')
  await Promise.all(Array.from({length:41},(_,i)=>post('vote',{id:id(i+1),session,round:1,vote:i<8?0:i<32?1:2})))
  await wait(250);await screen.screenshot({path:dir+'C投票中.jpg'})
- await phone.locator('#ballot button').nth(1).click();await wait(900);await screen.screenshot({path:dir+'D投票後.jpg'})
+ let cut=0;await phone.route('**/vote',r=>cut++<2?r.abort():r.continue());await phone.locator('#ballot button').nth(1).click();await wait(1400);assert.equal(cut,3);assert.deepEqual((await snapshot()).rounds[0],[8,25,9]);await wait(900);await screen.screenshot({path:dir+'D投票後.jpg'})
  await cmd('stop');await at('7B');await screen.keyboard.press('ArrowRight');await at('p5');await screen.keyboard.press('ArrowRight');await at('p6')
  await wait(850);await screen.screenshot({path:dir+'E結果進場.jpg'});await wait(1500);await screen.screenshot({path:dir+'F結果.jpg'})
  assert.equal(await vals(6),'19%,60%,21%');assert.equal(await status(6),'現場共 42 票　　各選項依序為 8、25、9 票')
