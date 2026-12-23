@@ -4,7 +4,7 @@ export const story=data.scenes
 
 const $=q=>document.querySelector(q)
 const P=data.poses
-let pixels,previous
+let previous
 const imgs={},night=['a','b','c','d','B0','D0','R3','R4','E4']
 const src=k=>'assets/'+k+'.webp'
 export async function preload(){
@@ -13,12 +13,10 @@ export async function preload(){
  onresize=fit;fit()
  for(const k in P){for(const side of ['L','R']){const i=new Image();i.src=src(k);i.style.cssText=`left:${P[k][0]}px;top:${P[k][1]}px;width:${P[k][2]}px`;if(night.includes(k))i.className='night';$('#cast').append(i);imgs[side+k]=i}}
 
- for(const k of new Set([...story.map(x=>x.bg).filter(Boolean),'qr'])){
+ for(const k of new Set([...story.map(x=>x.bg).filter(Boolean),'qr','clip1'])){
  const i=new Image();i.src=k==='qr'?'qr.svg':src(k);imgs[k]=i
  }
  await Promise.all(Object.values(imgs).map(i=>i.decode()))
- const c=document.createElement('canvas');c.width=14;c.height=11
- c.getContext('2d').drawImage(imgs.RG1,210,0,690,550,0,0,14,11);pixels=c.toDataURL()
 }
 const show=(q,on)=>$(q).style.visibility=on?'visible':'hidden'
 function pose(side,list,t){
@@ -55,7 +53,7 @@ function bar(r,i,n,most,now){
 }
 const full=body=>'<div class="center">'+body+'</div>'
 const panel=body=>'<div class="panel poll">'+body+'</div>'
-const mosaic=()=>'<img class="pixel" src="'+pixels+'">'
+const fake=()=>'<img class="still" src="assets/clip1.webp">'
 const finger=e=>e<-.58||e>.41?'':'<svg class="finger" style="transform:translateY('+Math.round(220*Math.abs(e)**1.5)+'px) scale('+(1-.12*Math.exp(-90*e*e))+')" viewBox="0 0 160 200"><path fill="#ffdaa9" stroke="#492f22" stroke-width="6" d="M45 105V21a14 14 0 0128 0v53q16-14 29 4q16-7 25 9q24-3 24 26v40l-17 46H67L10 121Q0 93 23 93Z"/></svg>'
 function overlay(s,t,v,demo){
  const flag=demo?'　示意':v.manual?'　手動演練':''
@@ -73,16 +71,16 @@ function overlay(s,t,v,demo){
  }
  switch(s.screen){
  case 'login':return '<div class="device">'+(t<s.alert?'領獎中心　／　會員登入<p>帳號　'+('zhe_0312'.slice(0,Math.floor(t*8)))+'</p><p>密碼　'+('●'.repeat(Math.max(0,Math.min(8,Math.floor((t-1)*7)))))+'</p><em>登入領獎</em>':'<strong style="color:#b62236">安全警示　陌生裝置已登入</strong><section>'+[0,1,2].map(i=>'<div class="photo" style="background-image:url(assets/G'+(i+1)+'.webp);opacity:'+(t>s.photos+i*.64?1:.15)+'"></div>').join('')+'</section>相簿下載　'+Math.max(0,Math.min(3,1+Math.floor((t-s.photos)/.64)))+' / 3 張')+'</div>'
- case 'mosaic':return '<div style="left:643px;top:130px;width:352px;height:252px;border:12px solid #111b25;border-radius:22px;overflow:hidden">'+mosaic()+'</div>'
+ case 'mosaic':return '<div style="left:643px;top:130px;width:352px;height:252px;border:12px solid #111b25;border-radius:22px;overflow:hidden">'+fake()+'</div>'
  case 'submit':{
  const pressed=t>=s.tap
  const views=Math.round(3000+5000*Math.min(1,Math.max(0,(t-s.tap)/(s.viewsAt-s.tap))))
  const e=t-s.tap
  const hand=finger(e)
- return '<div class="device complaint"><div class="clip">'+mosaic()+'</div><div class="metrics">觀看次數<b>'+views.toLocaleString('en-US')+'</b></div><div class="submit">'+(pressed?'已收到檢舉　等待審核':'檢舉')+'</div>'+hand+'</div>'
+ return '<div class="device complaint"><div class="clip">'+fake()+'</div><div class="metrics">觀看次數<b>'+views.toLocaleString('en-US')+'</b></div><div class="submit">'+(pressed?'已收到檢舉　等待審核':'檢舉')+'</div>'+hand+'</div>'
  }
- case 'case':return '<div class="panel file"><div class="preview">'+mosaic()+'</div><div><b>等待審核</b><p>檢舉人　'+s.by+'</p>理由<br>「這是假的」</div></div>'
- case 'verified':return '<div class="panel verified"><div class="preview">'+mosaic()+'</div>阿哲檢舉的影片<div class="verdict">'+(t>=s.status[0]?'AI 換臉':'')+(t>=s.status[1]?'　<strong>已下架</strong>':'')+'</div></div>'
+ case 'case':return '<div class="panel file"><div class="preview">'+fake()+'</div><div><b>等待審核</b><p>檢舉人　'+s.by+'</p>理由<br>「這是假的」</div></div>'
+ case 'verified':return '<div class="panel verified"><div class="preview">'+fake()+'</div>阿哲檢舉的影片<div class="verdict">'+(t>=s.status[0]?'AI 換臉':'')+(t>=s.status[1]?'　<strong>已下架</strong>':'')+'</div></div>'
  case 'block':{
  if(t<s.buttonAt)return ''
  const e=t-s.blockAt
@@ -90,7 +88,7 @@ function overlay(s,t,v,demo){
  '<div class="'+(e>=0?'pressed':'')+'" style="transform:scale('+(1-.13*Math.exp(-75*e*e))+')">'+(e>=0?'已封鎖':'封鎖')+'</div>'+finger(e)+'</div>'
  }
  case 'chat':return '<div class="chat"><header>班級群組（'+v.count+' 人）</header><div class="sender"><div class="avatar"></div>阿哲　<strong>帳號被盜</strong></div>'+
- (t>=s.sendAt?'<section><div class="attachment">'+mosaic()+'</div><div>影片檔案<br><b>影片.mp4</b><br>18.4 MB</div></section>':'')+
+ (t>=s.sendAt?'<section><div class="attachment">'+fake()+'</div><div>影片檔案<br><b>影片.mp4</b><br>18.4 MB</div></section>':'')+
  (t>=s.savedAt?'<footer>檔案已存到每個人的手機</footer>':'')+'</div>'
  case 'scan':return full(s.line+'<img src="qr.svg"><b class="accent">'+v.count+' 次觀看　掃碼打開影片'+flag+'</b>')
  case 'compare':return full('<div class="columns">'+s.titles.map((title,r)=>'<section><h2>'+title+'</h2>'+choices(r+1).map((x,i)=>'<div class="row"><em>'+'ABC'[i]+'</em><span>'+x+'</span><b>'+v.rounds[r][i]+' 票</b></div>').join('')+'</section>').join('')+'</div>'+flag)

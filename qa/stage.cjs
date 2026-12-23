@@ -15,12 +15,12 @@ require('./common.cjs')(async({cmd,post,page,wait,key,base,snapshot,assert,story
  await screen.keyboard.press('ArrowRight');await at('1a')
  // 影片播放中誤按不跳，Shift 才跳
  await screen.keyboard.press('ArrowRight');await wait(250);assert.equal((await snapshot()).scene,'1a')
- for(const id of ['1b','2','3a','3b','3c','scan']){await screen.keyboard.press('Shift+ArrowRight');await at(id)}
+ for(const id of ['1b','2','3a','3b','3c','scan']){await screen.keyboard.press('Shift+ArrowRight');await at(id);if(id==='3b'){await wait(300);await screen.screenshot({path:dir+'S室友給他看.jpg'})}}
  assert.equal(await cueFrame().evaluate(()=>GZCue.page),1);await wait(1300);assert((await cueFrame().evaluate(()=>GZCue.remaining))<114.5)
  await wait(300);await screen.screenshot({path:dir+'A掃碼.jpg'})
  const session=(await snapshot()).session,id=i=>i.toString(16).padStart(32,'0')
  await Promise.all(Array.from({length:41},(_,i)=>post('join',{id:id(i+1),session})))
- assert.equal(await phone.locator('#views').textContent(),'42 次觀看');assert.equal(await phone.locator('#ballot').isVisible(),false);await phone.screenshot({path:dir+'L手機影片.jpg'})
+ assert.equal(await phone.locator('#views').textContent(),'42 次觀看　・　剛剛');assert.equal(await phone.locator('#ballot').isVisible(),false);await phone.screenshot({path:dir+'L手機影片.jpg'})
  await screen.keyboard.press('ArrowRight');await at('p2')
  await wait(500);assert.equal(await deck().evaluate(()=>GZReport.page),2);await screen.screenshot({path:dir+'B簡報2.jpg'})
  // 連按三下同一步只走一步
@@ -38,7 +38,7 @@ require('./common.cjs')(async({cmd,post,page,wait,key,base,snapshot,assert,story
  await cmd('live');await wait(300);assert.equal(await vals(6),'19%,60%,21%')
  await cmd('start',2);await at('8d');await Promise.all(Array.from({length:41},(_,i)=>post('vote',{id:id(i+1),session,round:2,vote:i%3})))
  await wait(900);await screen.screenshot({path:dir+'G第二輪.jpg'})
- await phone.getByText('已存到你的手機').waitFor();await wait(500);{const r=await phone.locator('#clip .frames').boundingBox();assert(r.width>=389&&r.y<20,'第二輪影片要看得到 '+JSON.stringify(r))};await phone.screenshot({path:dir+'N手機第二輪.jpg'});await cmd('stop');await at('result');for(const p of ['p7','p8']){await screen.keyboard.press('ArrowRight');await at(p)}
+ await phone.getByText('已存到你的手機').waitFor();await wait(500);{const r=await phone.locator('#clip').boundingBox();assert(r.width>=389&&r.y<60,'第二輪影片要看得到 '+JSON.stringify(r))};await phone.screenshot({path:dir+'N手機第二輪.jpg'});await cmd('stop');await at('result');for(const p of ['p7','p8']){await screen.keyboard.press('ArrowRight');await at(p)}
  await wait(2300);await screen.screenshot({path:dir+'H第二輪結果.jpg'});assert.equal(await vals(8),'34%,34%,32%')
  await cue.screenshot({path:dir+'I提詞.jpg'});assert.equal(await cueFrame().evaluate(()=>GZCue.page),8)
  for(const p of ['p9','p10','10']){await screen.keyboard.press('ArrowRight');await at(p)}
@@ -47,7 +47,7 @@ require('./common.cjs')(async({cmd,post,page,wait,key,base,snapshot,assert,story
  for(const p of ['p11','p12']){await screen.keyboard.press('ArrowRight');await at(p)}
  await screen.keyboard.press('ArrowLeft');await at('p11')
  // 平手、零票：簡報與鍵盤
- await cmd('reset');await cmd('start',1);await cmd('stop');await at('tie');await screen.keyboard.press('3');await at('7C');await phone.getByText('這支影片已經關閉').waitFor();await phone.screenshot({path:dir+'O手機關閉.jpg'})
+ await cmd('reset');await cmd('start',1);await cmd('stop');await at('tie');await screen.keyboard.press('3');await at('7C');await phone.getByText('這部影片已經關閉').waitFor();await phone.screenshot({path:dir+'O手機關閉.jpg'})
  for(const p of ['p5','p6']){await screen.keyboard.press('ArrowRight');await at(p)}
  await wait(2000);assert.equal(await vals(6),'—,—,—');assert.equal(await status(6),'尚未收到投票')
  // 重新整理大螢幕，停在同一頁

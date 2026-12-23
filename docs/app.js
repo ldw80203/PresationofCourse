@@ -121,10 +121,11 @@ function cue(){
  }
  cued=state.scene
 }
-// 手機頁：掃碼打開就是阿哲那支假影片，影片的狀態跟著劇情走，投票時才出現選項
+// 手機頁：掃碼打開是影音網站的播放頁，播的是阿哲那支假影片。影片狀態跟著劇情走，投票時才出現選項
+const LINES=['你們這組，全都是垃圾！','報告？叫他們做就好啦！','這種系，誰想讀啊……']
 function initPhone(){
- document.title='這不是那個阿哲嗎？｜歸零'
- main.innerHTML='<div id="post"><div id="clip"><div class="frames"></div><div class="off"></div><span class="tag"></span><div class="cap"><b>這不是那個阿哲嗎？？</b><i id="views"></i></div><div class="bar"><u></u></div></div><div class="talk"><p><b>匿名同學</b>這是他本人？</p><p><b>路過的人</b>已經轉給朋友了</p></div></div><section><h2>影片載入中…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(1).map((x,i)=>'<button><em>'+'ABC'[i]+'</em>'+x+'</button>').join('')+'</div><footer>企業倫理課堂作品，情節虛構。匿名互動，不收集個人資料。</footer></section>'
+ document.title='【爆料】系上阿哲喝醉狂罵同學'
+ main.innerHTML='<div id="post"><header><b class="play"></b><strong id="site">影音台</strong><span>⌕</span></header><div id="clip">'+LINES.map((x,i)=>'<div class="shot" style="--i:'+i+'"><img src="assets/clip'+(i+1)+'.webp" alt=""><q>'+x+'</q></div>').join('')+'<div class="off"></div><span class="tag"></span><div class="bar"><u></u></div></div><div class="info"><h1></h1><i id="views"></i><div class="acts"><span>讚</span><span>分享</span><span class="flag">檢舉</span></div><div class="chan"><b>爆</b><div>校園爆料站<small>2.1 萬位訂閱者</small></div></div><div class="talk"><p><b>匿名同學</b>天啊，真的是他？</p><p><b>系上學妹</b>他平常都是裝的吧</p><p><b>路過的人</b>已經傳到班群了</p></div></div></div><section><h2>影片載入中…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(1).map((x,i)=>'<button><em>'+'ABC'[i]+'</em>'+x+'</button>').join('')+'</div><footer>企業倫理課堂作品，人物與影片皆為 AI 虛構。<br>匿名互動，不收集個人資料。</footer></section>'
  document.querySelectorAll('#ballot button').forEach((b,i)=>b.onclick=async()=>{
  const round=state.round,sid=session
  try{const p=await vote(sid,i,round);if(sid===session&&state.round===round){me=p;phone()}}
@@ -133,14 +134,17 @@ function initPhone(){
 }
 function clip(){
  const n=story.findIndex(x=>x.id===state.scene),from=id=>n>=story.findIndex(x=>x.id===id),r=state.route
- const now=from('8c')?['file','影片.mp4　已存到你的手機']
- :from('8a')?['gone','這支影片已經下架']
- :from('7A')?[['play','平台決定：照常播'],['play','平台決定：先不推薦，有連結還能看'],['gone','這支影片已經關閉']][r]||['play','']
+ const [mode,note]=from('8c')?['file','已存到你的手機']
+ :from('8a')?['gone','這部影片已經下架']
+ :from('7A')?[['play','平台決定：照常播'],['play','平台決定：先不推薦，有連結還能看'],['gone','這部影片已經關閉']][r]||['play','']
  :from('6a')?['play','有人檢舉，等待審核']:['play','']
- $('#post').className='is-'+now[0]+(state.open?' voting':'')
- $('#clip .tag').textContent=now[0]==='gone'?'':now[1];$('#clip .off').textContent=now[0]==='gone'?now[1]:''
- $('#clip .cap b').textContent=now[0]==='file'?'阿哲（帳號被盜）傳來一支影片':'這不是那個阿哲嗎？？'
- $('#views').textContent=now[0]==='file'?'群組成員 '+state.count+' 人都收到了':state.count+' 次觀看'
+ const gone=mode==='gone',file=mode==='file'
+ $('#post').className='is-'+mode+(state.open?' voting':'')
+ $('#clip .tag').textContent=gone?'':note;$('#clip .off').textContent=gone?note:''
+ $('#site').textContent=file?'班級群組':'影音台'
+ $('#post h1').textContent=file?'影片.mp4':'【爆料】系上阿哲喝醉狂罵同學，全程錄下來了'
+ $('#views').textContent=file?'阿哲（帳號被盜）傳給群組 '+state.count+' 人':state.count+' 次觀看　・　剛剛'
+ $('.flag').textContent=from('6a')?'已檢舉':'檢舉'
 }
 async function register(){
  if(joining||!state)return
