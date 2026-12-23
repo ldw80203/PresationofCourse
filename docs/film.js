@@ -92,7 +92,7 @@ function overlay(s,t,v,demo){
  case 'chat':return '<div class="chat"><header>班級群組（'+v.count+' 人）</header><div class="sender"><div class="avatar"></div>阿哲　<strong>帳號被盜</strong></div>'+
  (t>=s.sendAt?'<section><div class="attachment">'+mosaic()+'</div><div>影片檔案<br><b>影片.mp4</b><br>18.4 MB</div></section>':'')+
  (t>=s.savedAt?'<footer>檔案已存到每個人的手機</footer>':'')+'</div>'
- case 'scan':return full(s.line+'<img src="qr.svg"><b class="accent">'+v.count+' 次觀看　掃碼加入'+flag+'</b>')
+ case 'scan':return full(s.line+'<img src="qr.svg"><b class="accent">'+v.count+' 次觀看　掃碼打開影片'+flag+'</b>')
  case 'compare':return full('<div class="columns">'+s.titles.map((title,r)=>'<section><h2>'+title+'</h2>'+choices(r+1).map((x,i)=>'<div class="row"><em>'+'ABC'[i]+'</em><span>'+x+'</span><b>'+v.rounds[r][i]+' 票</b></div>').join('')+'</section>').join('')+'</div>'+flag)
  case 'result':return '<div class="center responses">'+s.rows.map(([at,i,line])=>'<div style="visibility:'+(t>=at?'visible':'hidden')+'"><b>'+v.rounds[1][i]+'</b> '+line+'</div>').join('')+'</div>'
  }

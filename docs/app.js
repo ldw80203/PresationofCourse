@@ -26,6 +26,7 @@ function sound(){
 function screen(){
  const bar=document.createElement('nav')
  bar.innerHTML='<button id="sound">開啟配音與音效</button><button id="full">全螢幕</button>'
+ if(!document.documentElement.requestFullscreen)bar.querySelector('#full').hidden=true
  document.body.append(bar)
  $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
  $('#sound').onclick=async()=>{
@@ -52,10 +53,24 @@ function screen(){
  if(state.scene==='tie'&&'123'.includes(e.key))return send('route',Number(e.key)-1)
  if(!fwd&&!back)return
  e.preventDefault()
- if(fwd&&state.scene==='ready'&&muted&&!tried){tried=true;$('#sound').click();return}
- if(fwd&&state.scene!=='ready'&&!scene()?.hold&&!e.shiftKey)return
- send(fwd?'next':'prev')
+ step(fwd?'next':'prev',e.shiftKey)
  })
+ if(key){
+ const pad=document.createElement('div');pad.id='pad'
+ pad.innerHTML='<button data-go="prev" aria-label="上一步">‹ 上一步</button><span class="ties" hidden><button data-tie="0">A</button><button data-tie="1">B</button><button data-tie="2">C</button></span><button data-go="next" aria-label="下一步">下一步 ›</button>'
+ document.body.append(pad)
+ pad.onclick=e=>{const {go,tie}=e.target.dataset;if(tie)send('route',Number(tie));else if(go)step(go)}
+ let x0=null
+ addEventListener('touchstart',e=>{x0=e.touches.length===1&&!e.target.closest('button')?e.touches[0].clientX:null},{passive:true})
+ addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)step(d<0?'next':'prev')})
+ }
+ // 換頁：第一次先開聲音；影片與投票進行中不跳
+ function step(go,force){
+ if(!state)return
+ if(go==='next'&&state.scene==='ready'&&muted&&!tried){tried=true;$('#sound').click();return}
+ if(go==='next'&&state.scene!=='ready'&&!scene()?.hold&&!force)return
+ send(go)
+ }
  async function send(action,value){
  try{await command(key,action,value,state.scene)}catch(err){if(err.message==='403')sessionStorage.removeItem('key')}
  }
@@ -76,6 +91,7 @@ function slide(){
  const deck=$('#deck');if(!deck?.ready||!state)return
  const n=state.scene==='ready'?1:scene()?.slide
  deck.classList.toggle('on',!!n)
+ const pad=$('#pad');if(pad){pad.querySelector('[data-go=next]').disabled=state.scene!=='ready'&&!scene()?.hold||state.scene===story.at(-1).id;pad.querySelector('[data-go=prev]').disabled=state.scene==='ready';pad.querySelector('.ties').hidden=state.scene!=='tie'}
  const enter=!!n&&n!==shown,round={6:1,8:2}[n],votes=round&&state.rounds[round-1]
  if(enter)deck.contentWindow.postMessage({type:'gz-report',page:n},location.origin)
  if(round&&(enter||seen!==votes.join())){deck.contentWindow.postMessage({type:'gz-report',round,votes,animate:enter},location.origin);seen=votes.join()}
@@ -96,7 +112,7 @@ function initCue(){
 let cued
 function cue(){
  const f=$('#cue');if(!f?.ready||!state||cued===state.scene)return
- const i=story.findIndex(x=>x.id===state.scene),n=state.scene==='scan'?1:story.slice(Math.max(0,i)).find(x=>x.slide)?.slide
+ const i=story.findIndex(x=>x.id===state.scene),n=i<=story.findIndex(x=>x.id==='scan')?1:story.slice(Math.max(0,i)).find(x=>x.slide)?.slide
  const begin=['scan','p3','p5','p7','p9'].includes(state.scene),speak=state.scene==='scan'||!!scene()?.slide
  if(n<=10){
  f.contentWindow.postMessage({type:'gz-cue',page:n},'*')
@@ -105,13 +121,26 @@ function cue(){
  }
  cued=state.scene
 }
+// 手機頁：掃碼打開就是阿哲那支假影片，影片的狀態跟著劇情走，投票時才出現選項
 function initPhone(){
- main.innerHTML='<div class="phoneArt"></div><section><small>歸 零　／　匿名互動</small><h2>正在加入…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(1).map((x,i)=>'<button><em>'+'ABC'[i]+'</em>'+x+'</button>').join('')+'</div><footer>匿名互動，不收集個人資料</footer></section>'
+ document.title='這不是那個阿哲嗎？｜歸零'
+ main.innerHTML='<div id="post"><div id="clip"><div class="frames"></div><div class="off"></div><span class="tag"></span><div class="cap"><b>這不是那個阿哲嗎？？</b><i id="views"></i></div><div class="bar"><u></u></div></div><div class="talk"><p><b>匿名同學</b>這是他本人？</p><p><b>路過的人</b>已經轉給朋友了</p></div></div><section><h2>影片載入中…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(1).map((x,i)=>'<button><em>'+'ABC'[i]+'</em>'+x+'</button>').join('')+'</div><footer>企業倫理課堂作品，情節虛構。匿名互動，不收集個人資料。</footer></section>'
  document.querySelectorAll('#ballot button').forEach((b,i)=>b.onclick=async()=>{
  const round=state.round,sid=session
  try{const p=await vote(sid,i,round);if(sid===session&&state.round===round){me=p;phone()}}
  catch{$('#feedback').textContent='未送出，請確認投票時間與連線。'}
  })
+}
+function clip(){
+ const n=story.findIndex(x=>x.id===state.scene),from=id=>n>=story.findIndex(x=>x.id===id),r=state.route
+ const now=from('8c')?['file','影片.mp4　已存到你的手機']
+ :from('8a')?['gone','這支影片已經下架']
+ :from('7A')?[['play','平台決定：照常播'],['play','平台決定：先不推薦，有連結還能看'],['gone','這支影片已經關閉']][r]||['play','']
+ :from('6a')?['play','有人檢舉，等待審核']:['play','']
+ $('#post').className='is-'+now[0]+(state.open?' voting':'')
+ $('#clip .tag').textContent=now[0]==='gone'?'':now[1];$('#clip .off').textContent=now[0]==='gone'?now[1]:''
+ $('#clip .cap b').textContent=now[0]==='file'?'阿哲（帳號被盜）傳來一支影片':'這不是那個阿哲嗎？？'
+ $('#views').textContent=now[0]==='file'?'群組成員 '+state.count+' 人都收到了':state.count+' 次觀看'
 }
 async function register(){
  if(joining||!state)return
@@ -125,11 +154,12 @@ function phone(){
  if(state.session!==session){me=null;session=state.session}
  if(!me){register();return}
  const {scene:id,manual,round,open}=state
- $('h2').textContent='你是第 '+me.number+' 位觀眾'
+ clip()
+ $('h2').textContent='你是第 '+me.number+' 個點開的人'
  $('#target').textContent=open?scene().target:''
  $('#first').textContent=open&&round===2?'老實選，這是匿名的':''
  const v=me.votes[round-1]
- $('#feedback').innerHTML=manual?'講者正在手動演練':open?'第 '+round+' 輪　<b class="clock">'+left()+' 秒</b>　'+(v===null?'請選擇':'已選 '+('ABC'[v])+'，可改選'):id==='tie'?'平手或零票，等待講者決定':ended()?'第一輪　'+fmt(me.votes[0],1)+'<br>第二輪　'+fmt(me.votes[1],2):scene()?.branch!==undefined?'第一輪決定　'+choices(1)[state.route]:'已加入，請看大螢幕。'
+ $('#feedback').innerHTML=manual?'講者正在手動演練':open?'第 '+round+' 輪　<b class="clock">'+left()+' 秒</b>　'+(v===null?'請選擇':'已選 '+('ABC'[v])+'，可改選'):id==='tie'?'平手或零票，等待講者決定':ended()?'第一輪　'+fmt(me.votes[0],1)+'<br>第二輪　'+fmt(me.votes[1],2):scene()?.branch!==undefined?'第一輪決定　'+choices(1)[state.route]:'請看大螢幕，投票時選項會出現在這裡。'
  $('#ballot').hidden=!open||manual
  document.querySelectorAll('#ballot button').forEach((b,i)=>{if(open)b.lastChild.textContent=choices(round)[i];b.disabled=!online;b.setAttribute('aria-pressed',v===i)})
 }
@@ -137,7 +167,7 @@ function initControl(){
  const key=readKey()||prompt('請輸入通行碼');sessionStorage.setItem('key',key)
  const btn=(a,l)=>'<button data-a="'+a+'">'+l+'</button>'
  const inputs=labels=>labels.map(x=>'<label>'+x+'<input type="number" min="0" max="9999" value="0"></label>').join('')
- main.innerHTML='<small>歸 零　／　講者控制台</small><h2></h2><p id="stats"></p><section>'+btn('prev','上一步')+btn('next','下一步')+btn('start1','開始首輪')+btn('start2','開始第二輪')+btn('stop','結束投票')+'</section><h3>第一輪指定結果</h3><section>'+choices(1).map((x,i)=>btn('route'+i,'ABC'[i]+'　'+x)).join('')+'</section><h3>手動演練</h3><section>'+btn('minus','−')+inputs(['觀看人數'])+btn('plus','＋')+inputs(['首輪 A','首輪 B','首輪 C'])+'</section><section>'+inputs(['第二輪 A','第二輪 B','第二輪 C'])+'</section><p>加減立即套用整組數字。</p><section>'+btn('manual','套用手動數字')+btn('live','切回連線')+btn('reset','重設')+'</section><p id="error"></p>'
+ main.innerHTML='<small>歸 零　／　講者控制台</small><h2></h2><p id="stats"></p><section class="go">'+btn('prev','‹ 上一步')+btn('next','下一步 ›')+'</section><section>'+btn('start1','開始首輪')+btn('start2','開始第二輪')+btn('stop','結束投票')+'</section><h3>第一輪指定結果</h3><section>'+choices(1).map((x,i)=>btn('route'+i,'ABC'[i]+'　'+x)).join('')+'</section><h3>手動演練</h3><section>'+btn('minus','−')+inputs(['觀看人數'])+btn('plus','＋')+inputs(['首輪 A','首輪 B','首輪 C'])+'</section><section>'+inputs(['第二輪 A','第二輪 B','第二輪 C'])+'</section><p>加減立即套用整組數字。</p><section>'+btn('manual','套用手動數字')+btn('live','切回連線')+btn('reset','重設')+'</section><p id="error"></p>'
  main.onclick=async e=>{
  let a=e.target.dataset.a,value
  if(!a)return

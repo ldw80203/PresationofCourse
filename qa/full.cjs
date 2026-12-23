@@ -1,7 +1,7 @@
 require('./common.cjs')(async({cmd,page,story,assert,wait,snapshot,fs,post})=>{
  const screen=await page('/screen',1920,1080)
  const phone=await page('/',390,844)
- await phone.getByText('你是第 1 位觀眾').waitFor()
+ await phone.getByText('你是第 1 個點開的人').waitFor()
  await screen.click('#sound');await screen.getByText('靜音').waitFor()
  await screen.click('#full');await screen.waitForFunction(()=>document.fullscreenElement!==null)
  const timeline=story.filter(x=>x.branch===undefined||x.branch===1)

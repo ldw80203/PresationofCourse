@@ -387,13 +387,6 @@
    "sfx": []
   },
   {
-   "id": "p1",
-   "slide": 1,
-   "hold": true,
-   "seconds": 0,
-   "sfx": []
-  },
-  {
    "id": "p2",
    "slide": 2,
    "hold": true,

@@ -8,7 +8,7 @@ if(key.length<16)throw Error('雲端模式需要至少 16 字的 CONTROL_KEY')
 const SITE=process.env.SITE_ORIGIN||''            // 放畫面的網站，例如 https://xxx.github.io
 const MAX_PEOPLE=1000,END='compare'
 const {scenes:story}=JSON.parse(fs.readFileSync('docs/story.json','utf8'))
-const types={js:'text/javascript',mjs:'text/javascript',html:'text/html; charset=utf-8',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',wav:'audio/wav'}
+const types={js:'text/javascript',mjs:'text/javascript',html:'text/html; charset=utf-8',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',wav:'audio/wav'}
 const files=new Map()
 function load(dir,prefix){
  if(!fs.existsSync(dir))return
@@ -105,7 +105,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(p==='/favicon.ico')return send('',204)
  const f=files.get(p)
- return f?send(f.body,200,f.type,/image\/(webp|jpeg)|audio/.test(f.type)?'public, max-age=3600':'no-cache'):send({},404)
+ return f?send(f.body,200,f.type,/image\/(webp|png|jpeg)|audio/.test(f.type)?'public, max-age=3600':'no-cache'):send({},404)
  }
  if(req.method!=='POST'||req.headers['content-type']!=='application/json'||!trusted)return send({},403)
  let data=''

@@ -1,6 +1,6 @@
 // 模擬 GitHub Pages（不同網域、子路徑）連雲端收票程式
 const http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),assert=require('assert/strict'),{chromium}=require(path.join(require('os').homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'))
-const P=8301,A=8302,site='http://localhost:'+P,api='http://127.0.0.1:'+A,key='qa-only-key-0123456789',types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',wav:'audio/wav'}
+const P=8301,A=8302,site='http://localhost:'+P,api='http://127.0.0.1:'+A,key='qa-only-key-0123456789',types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',wav:'audio/wav'}
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const pages=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(!u.startsWith('/PresationofCourse/')){r.writeHead(404);return r.end()}u=u.slice(19)||'index.html';if(u.endsWith('/'))u+='index.html';let f='docs/'+u;if(!path.extname(f))f+='.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  let b=fs.readFileSync(f);if(u==='config.js')b="export const API='"+api+"'";r.writeHead(200,{'Content-Type':types[f.split('.').pop()]});r.end(b)}).listen(P)
