@@ -209,3 +209,8 @@ nav.show~#pad,#pad:focus-within{opacity:1;pointer-events:auto}
 
 /* 大螢幕裡的假影片，與手機上是同一支 */
 .still{width:100%;height:100%;display:block;object-fit:cover}
+
+/* 觸控換頁的提示 */
+.screen{touch-action:manipulation}
+#ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:#07121cee;color:#fff;border:1px solid #21e7d4;border-radius:12px;padding:14px 22px;font-size:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+#ask.on{opacity:1}

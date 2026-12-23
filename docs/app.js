@@ -55,14 +55,35 @@ function screen(){
  e.preventDefault()
  step(fwd?'next':'prev',e.shiftKey)
  })
+ if(!key)addEventListener('touchend',()=>{const a=document.createElement('div');a.id='ask';a.className='on';a.textContent='這個網址沒有通行碼，不能換頁';document.body.append(a);setTimeout(()=>a.remove(),2500)})
  if(key){
  const pad=document.createElement('div');pad.id='pad'
  pad.innerHTML='<button data-go="prev" aria-label="上一步">‹ 上一步</button><span class="ties" hidden><button data-tie="0">A</button><button data-tie="1">B</button><button data-tie="2">C</button></span><button data-go="next" aria-label="下一步">下一步 ›</button>'
  document.body.append(pad)
- pad.onclick=e=>{const {go,tie}=e.target.dataset;if(tie)send('route',Number(tie));else if(go)step(go)}
- let x0=null
- addEventListener('touchstart',e=>{x0=e.touches.length===1&&!e.target.closest('button')?e.touches[0].clientX:null},{passive:true})
- addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)step(d<0?'next':'prev')})
+ pad.onclick=e=>{const {go,tie}=e.target.dataset;if(tie)send('route',Number(tie));else if(go)tap(go)}
+ // 觸控：點右半邊下一頁、點左半邊上一頁，也可以左右滑
+ let at=null
+ addEventListener('touchstart',e=>{const p=e.touches[0];at=e.touches.length===1&&!e.target.closest('button')?[p.clientX,p.clientY]:null},{passive:true})
+ addEventListener('touchend',e=>{
+ if(!at)return
+ const p=e.changedTouches[0],dx=p.clientX-at[0],dy=p.clientY-at[1];at=null
+ if(Math.abs(dx)>50)tap(dx<0?'next':'prev')
+ else if(Math.hypot(dx,dy)<16)tap(p.clientX>innerWidth/2?'next':'prev')
+ })
+ }
+ // 觸控換頁：影片與投票進行中要在 2.5 秒內點兩次才跳過，避免誤觸。手機不自動開聲音，才不會和大螢幕重疊
+ const ask=document.createElement('div');ask.id='ask';ask.setAttribute('role','status');document.body.append(ask)
+ let asked=0,askedAt
+ function tap(go){
+ if(!state)return
+ tried=true
+ const busy=go==='next'&&state.scene!=='ready'&&state.scene!=='tie'&&!scene()?.hold
+ if(busy&&!(askedAt===state.scene&&Date.now()-asked<2500)){
+ asked=Date.now();askedAt=state.scene
+ ask.textContent=state.open?'投票進行中，再點一次提早結束':'影片播放中，再點一次跳過'
+ ask.classList.add('on');clearTimeout(ask.t);ask.t=setTimeout(()=>ask.classList.remove('on'),2500);return
+ }
+ ask.classList.remove('on');askedAt=null;step(go,busy)
  }
  // 換頁：第一次先開聲音；影片與投票進行中不跳
  function step(go,force){
@@ -72,7 +93,7 @@ function screen(){
  send(go)
  }
  async function send(action,value){
- try{await command(key,action,value,state.scene)}catch(err){if(err.message==='403')sessionStorage.removeItem('key')}
+ try{await command(key,action,value,state.scene)}catch(err){if(err.message==='403'){sessionStorage.removeItem('key');localStorage.removeItem('key')}}
  }
  const canvas=main
  let last=0
@@ -91,15 +112,15 @@ function slide(){
  const deck=$('#deck');if(!deck?.ready||!state)return
  const n=state.scene==='ready'?1:scene()?.slide
  deck.classList.toggle('on',!!n)
- const pad=$('#pad');if(pad){pad.querySelector('[data-go=next]').disabled=state.scene!=='ready'&&!scene()?.hold||state.scene===story.at(-1).id;pad.querySelector('[data-go=prev]').disabled=state.scene==='ready';pad.querySelector('.ties').hidden=state.scene!=='tie'}
+ const pad=$('#pad');if(pad){pad.querySelector('[data-go=next]').disabled=state.scene==='tie'||state.scene===story.at(-1).id;pad.querySelector('[data-go=prev]').disabled=state.scene==='ready';pad.querySelector('.ties').hidden=state.scene!=='tie'}
  const enter=!!n&&n!==shown,round={6:1,8:2}[n],votes=round&&state.rounds[round-1]
  if(enter)deck.contentWindow.postMessage({type:'gz-report',page:n},location.origin)
  if(round&&(enter||seen!==votes.join())){deck.contentWindow.postMessage({type:'gz-report',round,votes,animate:enter},location.origin);seen=votes.join()}
  shown=n
 }
 function readKey(){
- const key=location.hash.slice(1)||sessionStorage.getItem('key')
- if(key){sessionStorage.setItem('key',key);history.replaceState(null,'',location.pathname)}
+ const key=location.hash.slice(1)||sessionStorage.getItem('key')||localStorage.getItem('key')
+ if(key){sessionStorage.setItem('key',key);if(matchMedia('(pointer:coarse)').matches)localStorage.setItem('key',key);history.replaceState(null,'',location.pathname)}
  return key
 }
 // 提詞頁：影片播放時先顯示下一位的講稿，輪到講者時自動開始倒數
@@ -184,7 +205,7 @@ function initControl(){
  a='manual';value=fields.map(x=>Number(x.value))
  }
  try{await command(key,a,value,['next','prev'].includes(a)?state.scene:undefined);$('#error').textContent='';if(a==='reset')fields.forEach(x=>x.value=0)}
- catch(err){$('#error').textContent=err.message==='403'?(sessionStorage.removeItem('key'),'通行碼錯誤，請重新整理後再輸入一次。'):'請檢查連線、目前步驟或數字範圍（0～9999）。'}
+ catch(err){$('#error').textContent=err.message==='403'?(sessionStorage.removeItem('key'),localStorage.removeItem('key'),'通行碼錯誤，請重新整理後再輸入一次。'):'請檢查連線、目前步驟或數字範圍（0～9999）。'}
  }
 }
 function control(){
