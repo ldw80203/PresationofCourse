@@ -1,0 +1,8 @@
+# 只上傳收票程式需要的檔案（含提詞，不公開）
+*
+!Dockerfile
+!server.js
+!docs
+!docs/**
+!cue
+!cue/**

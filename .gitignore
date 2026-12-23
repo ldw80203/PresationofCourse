@@ -1,0 +1,10 @@
+# 講稿、姓名、通行碼不公開
+cue/
+.env*
+*.key
+qa/log/
+qa/shots/
+qa/full.json
+qa/webp.py
+node_modules/
+具名版_*/
