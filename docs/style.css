@@ -214,3 +214,37 @@ nav.show~#pad,#pad:focus-within{opacity:1;pointer-events:auto}
 .screen{touch-action:manipulation}
 #ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:#07121cee;color:#fff;border:1px solid #21e7d4;border-radius:12px;padding:14px 22px;font-size:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 #ask.on{opacity:1}
+
+/* 開場中獎信、檢舉影片飛進審核室 */
+#mon .mail{display:block;width:430px;margin:-110px auto 0;overflow:visible;transform-origin:50% 70%}
+#stage #fly{visibility:hidden;overflow:hidden;box-shadow:0 22px 60px #000b}#fly img{width:100%;height:100%;display:block;object-fit:cover}
+#ui .complaint{left:50px;top:150px;transform:scale(.84);transform-origin:0 0}
+#ui .role{left:330px;top:640px;background:#ffcb78;color:#1a1206;padding:4px 30px 10px;border-radius:12px;font-size:50px}
+
+/* 全片動態 */
+#stage #ui .complaint.login{display:block;height:590px;padding:42px 65px;width:940px;left:-15px;top:93px;transform-origin:50% 50%}
+.login strong{display:block;color:#b62236}.login em{display:inline-block}.login .finger{left:235px;top:430px}
+#stage #ui .login.away{background:#111c26;color:#e8f0f4;border-color:#7c2530}.login.away strong{color:#ff8d7d}
+#stage #ui .complaint.login.away{left:490px}
+#ui .cover{inset:0;background:#04080d}
+.login section{position:relative}.login .made{position:absolute;left:177px;top:-10px;width:420px;height:236px;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px #0009}
+#ui .bubble{border:7px solid #fff;border-radius:20px;background:#fff;box-shadow:0 12px 30px #0008}
+.bubble .still{border-radius:12px}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-26px;margin-left:-14px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble.thought{border-radius:60px}.bubble.thought .still{border-radius:50px;filter:saturate(.35)}
+.bubble.thought:after{width:22px;height:22px;border:0;border-radius:50%;background:#fff;bottom:-34px;box-shadow:12px 24px 0 -5px #fff}
+#ui .mosaic{border:12px solid #111b25;border-radius:22px;overflow:hidden}
+.mosaic i,.verified i{position:absolute;border:7px solid #ffda84;border-radius:12px}
+.mosaic i{left:140px;top:26px;width:96px;height:84px}
+.verified i{left:44%;top:12%;width:23%;height:36%}
+#ui .tag{top:390px;background:#ffcb78;color:#1a1206;padding:2px 24px 7px;border-radius:10px;font-size:40px;white-space:nowrap}
+#ui .tag.no{background:#c23b3b;color:#fff}
+#ui .ruling{left:60px;top:104px;display:flex;align-items:center;gap:30px;height:176px;padding:14px 44px 14px 14px;background:#05121df5;border-left:8px solid #22decb;font-size:44px;line-height:1.45;white-space:nowrap}
+.ruling .thumb{width:263px;height:148px;border-radius:10px;overflow:hidden}.ruling b{display:block;color:#ffda84;font-size:50px}.ruling strong{font-size:58px;font-variant-numeric:tabular-nums}
+.closed .still{filter:grayscale(1) brightness(.35)}
+.verified .preview{position:relative}
+.verified .preview u{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#46f5da}
+.verified .preview b{position:absolute;left:115px;top:100px;width:340px;border:9px solid #ff6a6a;border-radius:16px;color:#ff6a6a;font-size:84px;line-height:1.3}
+.verdict span{display:inline-block}
+.watch{margin-top:-104px;font-size:50px}.watch img{display:block;width:430px;height:242px;margin:0 auto 8px;border-radius:12px;object-fit:cover}
+#ui .chat.side{left:798px;top:140px;transform:scale(.845);transform-origin:0 0}
