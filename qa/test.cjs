@@ -91,7 +91,7 @@ require('./common.cjs')(async({cmd,post,base,story,page,wait,key,snapshot,assert
  for(const ac of streams)ac.abort()
  for(const [r,id] of ['7A','7B','7C'].entries()){
  await cmd('start',1);await batch(60,i=>cast(i,1,r));await cmd('stop');await at(id)
- await cmd('next');await at('p5')
+ await cmd('next');await at('8a')
  }
  await cmd('reset');await cmd('start',1);await cmd('stop');await at('tie');await cmd('route',2);await at('7C')
  await cmd('start',2);await afterVote();await shot('zero',screen)

@@ -20,8 +20,8 @@ const cmd=(action,value)=>post('command',{key,action,value})
  t=Date.now();await Promise.all([...ids.map((id,i)=>post('vote',{id,session,round:1,vote:i<12?0:i<42?1:2})),...phones.map(p=>p.locator('#ballot button').nth(1).click())])
  await screen.waitForSelector('main[data-rounds="[[12,36,12],[0,0,0]]"]',{state:'attached'});console.log('60 票到大螢幕 ms',Date.now()-t)
  await screen.screenshot({path:dir+'投票.jpg'});await phones[0].screenshot({path:dir+'手機.jpg'})
- await cmd('stop');for(const s of ['7B','p5','p6']){if(s!=='7B')await screen.keyboard.press('ArrowRight');await screen.waitForSelector('main[data-scene="'+s+'"]',{state:'attached'})}
- await wait(2300);const deck=screen.frames().find(f=>f.url().includes('/report/'));assert.equal(await deck.evaluate(()=>GZReport.slides[5].querySelector('[data-gz-id=status]').textContent),'現場共 60 票　　各選項依序為 12、36、12 票');await screen.screenshot({path:dir+'結果.jpg'})
+ await cmd('stop');for(let i=0;i<40&&!(await screen.$('main[data-scene="p11"]'));i++){await cmd('next');await wait(200)}
+ await wait(2300);const deck=screen.frames().find(f=>f.url().includes('/report/'));assert.equal(await deck.evaluate(()=>GZReport.slides[10].querySelector('[data-gz-id=status]').textContent),'現場共 60 票　　各選項依序為 12、36、12 票');await screen.screenshot({path:dir+'結果.jpg'})
  assert.equal(await cue.frames().find(f=>f.url().startsWith(api)).evaluate(()=>GZCue.page),6)
  await cmd('start',2);await phones[0].getByText('老實選，這是匿名的').waitFor();await Promise.all(ids.map((id,i)=>post('vote',{id,session,round:2,vote:i%3})))
  await screen.waitForSelector('main[data-rounds="[[12,36,12],[18,18,18]]"]',{state:'attached'})

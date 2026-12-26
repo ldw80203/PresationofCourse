@@ -113,7 +113,7 @@ function slide(){
  const n=state.scene==='ready'?1:scene()?.slide
  deck.classList.toggle('on',!!n)
  const pad=$('#pad');if(pad){pad.querySelector('[data-go=next]').disabled=state.scene==='tie'||state.scene===story.at(-1).id;pad.querySelector('[data-go=prev]').disabled=state.scene==='ready';pad.querySelector('.ties').hidden=state.scene!=='tie'}
- const enter=!!n&&n!==shown,round={6:1,8:2}[n],votes=round&&state.rounds[round-1]
+ const enter=!!n&&n!==shown,round={11:1,15:2}[n],votes=round&&state.rounds[round-1]
  if(enter)deck.contentWindow.postMessage({type:'gz-report',page:n},location.origin)
  if(round&&(enter||seen!==votes.join())){deck.contentWindow.postMessage({type:'gz-report',round,votes,animate:enter},location.origin);seen=votes.join()}
  shown=n
@@ -123,7 +123,8 @@ function readKey(){
  if(key){sessionStorage.setItem('key',key);if(matchMedia('(pointer:coarse)').matches)localStorage.setItem('key',key);history.replaceState(null,'',location.pathname)}
  return key
 }
-// 提詞頁：影片播放時先顯示下一位的講稿，輪到講者時自動開始倒數
+// 提詞頁：影片播放時先顯示組員一的講稿，每位講者的第一頁出現時自動開始倒數
+const PER=4,FIRST=2,LASTPAGE=21
 function initCue(){
  const key=readKey()||prompt('請輸入通行碼');sessionStorage.setItem('key',key)
  main.innerHTML='<iframe id="cue" title="提詞"></iframe>'
@@ -133,9 +134,9 @@ function initCue(){
 let cued
 function cue(){
  const f=$('#cue');if(!f?.ready||!state||cued===state.scene)return
- const i=story.findIndex(x=>x.id===state.scene),n=i<=story.findIndex(x=>x.id==='scan')?1:story.slice(Math.max(0,i)).find(x=>x.slide)?.slide
- const begin=['scan','p3','p5','p7','p9'].includes(state.scene),speak=state.scene==='scan'||!!scene()?.slide
- if(n<=10){
+ const n=scene()?.slide??FIRST
+ const speak=!!scene()?.slide,begin=speak&&(n-FIRST)%PER===0
+ if(n<=LASTPAGE){
  f.contentWindow.postMessage({type:'gz-cue',page:n},'*')
  if(begin)f.contentWindow.postMessage({type:'gz-cue',running:true},'*')
  else if(!speak)f.contentWindow.postMessage({type:'gz-cue',running:false},'*')

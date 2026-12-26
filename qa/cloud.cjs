@@ -12,9 +12,10 @@ const srv=spawn(process.execPath,['server.js'],{env:{...process.env,K_SERVICE:'q
  await control.click('[data-a=start1]');await ph1.locator('#ballot button').nth(2).click();await ph2.locator('#ballot button').nth(2).click()
  await screen.waitForSelector('main[data-rounds="[[0,0,2],[0,0,0]]"]',{state:'attached'})
  await control.click('[data-a=stop]');await screen.waitForSelector('main[data-scene="7C"]',{state:'attached'})
- for(const p of ['p5','p6']){await screen.keyboard.press('ArrowRight');await screen.waitForSelector('main[data-scene="'+p+'"]',{state:'attached'})}
- await wait(2300);const deck=screen.frames().find(f=>f.url().includes('/report/'));assert.equal(await deck.evaluate(()=>GZReport.slides[5].querySelector('[data-gz-id=status]').textContent),'現場共 2 票　　各選項依序為 0、0、2 票')
- assert.equal(await cue.frames().find(f=>f.url().startsWith(api)).evaluate(()=>GZCue.page),6)
+ for(let i=0;i<40&&!(await screen.$('main[data-scene="p11"]'));i++){await control.click('[data-a=next]');await wait(120)}
+ await screen.waitForSelector('main[data-scene="p11"]',{state:'attached'})
+ await wait(2300);const deck=screen.frames().find(f=>f.url().includes('/report/'));assert.equal(await deck.evaluate(()=>GZReport.slides[10].querySelector('[data-gz-id=status]').textContent),'現場共 2 票　　各選項依序為 0、0、2 票')
+ assert.equal(await cue.frames().find(f=>f.url().startsWith(api)).evaluate(()=>GZCue.page),11)
  const evil=await fetch(api+'/join',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.example'},body:'{}'});assert.equal(evil.status,403)
  assert.equal((await fetch(api+'/events',{method:'OPTIONS',headers:{Origin:'https://evil.example'}})).status,403)
  assert.deepEqual(errors,[]);console.log('跨網域測試 PASS')
