@@ -22,7 +22,7 @@ const cmd=(action,value)=>post('command',{key,action,value})
  await screen.screenshot({path:dir+'投票.jpg'});await phones[0].screenshot({path:dir+'手機.jpg'})
  await cmd('stop');for(let i=0;i<40&&!(await screen.$('main[data-scene="p11"]'));i++){await cmd('next');await wait(200)}
  await wait(2300);const deck=screen.frames().find(f=>f.url().includes('/report/'));assert.equal(await deck.evaluate(()=>GZReport.slides[10].querySelector('[data-gz-id=status]').textContent),'現場共 60 票　　各選項依序為 12、36、12 票');await screen.screenshot({path:dir+'結果.jpg'})
- assert.equal(await cue.frames().find(f=>f.url().startsWith(api)).evaluate(()=>GZCue.page),6)
+ assert.equal(await cue.frames().find(f=>f.url().startsWith(api)).evaluate(()=>GZCue.page),11)
  await cmd('start',2);await phones[0].getByText('老實選，這是匿名的').waitFor();await Promise.all(ids.map((id,i)=>post('vote',{id,session,round:2,vote:i%3})))
  await screen.waitForSelector('main[data-rounds="[[12,36,12],[18,18,18]]"]',{state:'attached'})
  await post('command',{action:'next',key:'wrong'},403);assert.equal((await fetch(api+'/c/wrong/')).status,404);assert.equal((await fetch(api+'/cue/script.js')).status,404)
