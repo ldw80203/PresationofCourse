@@ -1,7 +1,9 @@
-import {connect,command,join,vote} from './sync.js'
 import {API} from './config.js'
-const $=q=>document.querySelector(q),main=$('main'),page=location.pathname.split('/').pop().replace('.html','').replace('index','')||'phone'
-document.body.className=page
+const $=q=>document.querySelector(q),main=$('main'),file=location.pathname.split('/').pop().replace('.html','').replace('index','')||'phone'
+// full 是給組員看的完整版：畫面和大螢幕相同，流程改在自己的瀏覽器裡跑
+const solo=file==='full',page=solo?'screen':file
+document.body.className=page+(solo?' solo':'')
+const {connect,command,join,vote}=await import(solo?'./solo.js':'./sync.js')
 import {choices,story,preload,draw} from './film.js'
 import {clips} from './fx.mjs'
 let state,offset=0,me,session,joining=false,online=false,ctx,muted=true,tracks=[],voices={}
@@ -46,7 +48,7 @@ function screen(){
  main.append(deck)
  const hint=document.createElement('div');hint.id='keyhint';hint.textContent='→ 下一步　← 上一步　平手時按 1、2、3 決定　投票或影片中要跳過請按 Shift＋→'
  document.body.append(hint)
- const key=readKey();let tried=false
+ const key=solo?'solo':readKey();let tried=false
  addEventListener('keydown',async e=>{
  if(!key||!state||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('button'))return
  const fwd=['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key),back=['ArrowLeft','ArrowUp','PageUp'].includes(e.key)
@@ -68,7 +70,7 @@ function screen(){
  if(!at)return
  const p=e.changedTouches[0],dx=p.clientX-at[0],dy=p.clientY-at[1];at=null
  if(Math.abs(dx)>50)tap(dx<0?'next':'prev')
- else if(Math.hypot(dx,dy)<16)tap(p.clientX>innerWidth/2?'next':'prev')
+ else if(Math.hypot(dx,dy)<16&&!pick(p.clientX,p.clientY))tap(p.clientX>innerWidth/2?'next':'prev')
  })
  }
  // 觸控換頁：影片與投票進行中要在 2.5 秒內點兩次才跳過，避免誤觸。手機不自動開聲音，才不會和大螢幕重疊
@@ -76,6 +78,7 @@ function screen(){
  let asked=0,askedAt
  function tap(go){
  if(!state)return
+ if(solo&&go==='next'&&state.scene==='ready')return begin()
  tried=true
  const busy=go==='next'&&state.scene!=='ready'&&state.scene!=='tie'&&!scene()?.hold
  if(busy&&!(askedAt===state.scene&&Date.now()-asked<2500)){
@@ -88,9 +91,38 @@ function screen(){
  // 換頁：第一次先開聲音；影片與投票進行中不跳
  function step(go,force){
  if(!state)return
+ if(solo&&go==='next'&&state.scene==='ready')return begin()
  if(go==='next'&&state.scene==='ready'&&muted&&!tried){tried=true;$('#sound').click();return}
  if(go==='next'&&state.scene!=='ready'&&!scene()?.hold&&!force)return
  send(go)
+ }
+ // 完整版：開始鈕，投票時直接點畫面上的選項
+ let begin
+ if(solo){
+ const box=document.createElement('div');box.id='solo'
+ box.innerHTML='<p></p><div class="begin"><button data-from="film">▶ 從影片開始看</button><button data-from="p2">只看簡報</button></div>'
+ document.body.append(box)
+ let busy=false
+ begin=async()=>{
+ if(busy)return
+ busy=true;const b=box.querySelector('[data-from=film]');b.textContent='聲音載入中…'
+ if(muted)await $('#sound').onclick()
+ b.textContent='▶ 從影片開始看';busy=false;send('next')
+ }
+ box.onclick=e=>{
+ const {from}=e.target.dataset
+ e.target.blur()
+ if(from==='film')begin()
+ else if(from)command(key,'go',from)
+ }
+ addEventListener('click',e=>pick(e.clientX,e.clientY))
+ }
+ // 選項每格重畫，所以用座標判斷點到哪一列
+ function pick(x,y){
+ if(!solo||!state?.open)return false
+ const i=[...main.querySelectorAll('.poll .row')].findIndex(r=>{const b=r.getBoundingClientRect();return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom})
+ if(i<0)return false
+ vote(state.session,i,state.round);return true
  }
  async function send(action,value){
  try{await command(key,action,value,state.scene)}catch(err){if(err.message==='403'){sessionStorage.removeItem('key');localStorage.removeItem('key')}}
@@ -117,6 +149,12 @@ function slide(){
  if(enter)deck.contentWindow.postMessage({type:'gz-report',page:n},location.origin)
  if(round&&(enter||seen!==votes.join())){deck.contentWindow.postMessage({type:'gz-report',round,votes,animate:enter},location.origin);seen=votes.join()}
  shown=n
+}
+// 完整版的說明列跟著劇情換
+function guide(){
+ const box=$('#solo'),{scene:id,open}=state
+ box.className=id==='ready'?'ready':open?'open':id==='scan'?'scan':''
+ box.querySelector('p').textContent=id==='ready'?'完整報告：影片約 3 分鐘，接著 22 頁簡報。手機請橫拿。':open?'點 A、B、C 試投（上台時由全班投）':id==='scan'?'上台時，全班在這裡掃碼加入':''
 }
 function readKey(){
  const key=location.hash.slice(1)||sessionStorage.getItem('key')||localStorage.getItem('key')
@@ -229,6 +267,7 @@ connect(s=>{
  if(page==='screen'){
  if(!old||old.start!==s.start||old.scene!==s.scene)sound()
  slide()
+ if(solo)guide()
  }else if(page==='control')control()
  else if(page==='cue')cue()
  else phone()

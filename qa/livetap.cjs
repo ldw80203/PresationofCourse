@@ -10,6 +10,6 @@ const cmd=(action,value)=>fetch(api+'/command',{method:'POST',headers:{'Content-
  const right=()=>m.touchscreen.tap(700,150),left=()=>m.touchscreen.tap(150,150)
  await at('ready');await right();await at('1a');await right();await right();await at('1b')
  await cmd('start',1);await cmd('stop');await cmd('route',1);await at('7B');for(let i=0;i<12&&!(await pc.$('main[data-scene="compare"]'));i++){await cmd('next');await new Promise(r=>setTimeout(r,300))}await at('compare');await right();await at('p2');await right();await at('p3');await left();await at('p2')
- await m.goto(site+'report/');await m.touchscreen.tap(700,150);console.log('單獨簡報頁',await m.evaluate(()=>GZReport.page))
+ await m.goto(site+'report/?slides');await m.touchscreen.tap(700,150);console.log('單獨簡報頁',await m.evaluate(()=>GZReport.page))
  console.log('線上觸控 PASS')
 }catch(e){console.error(String(e).replaceAll(key,'***'));process.exitCode=1}finally{await cmd('reset');await b.close()}})()

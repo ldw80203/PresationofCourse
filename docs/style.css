@@ -248,3 +248,16 @@ nav.show~#pad,#pad:focus-within{opacity:1;pointer-events:auto}
 .verdict span{display:inline-block}
 .watch{margin-top:-104px;font-size:50px}.watch img{display:block;width:430px;height:242px;margin:0 auto 8px;border-radius:12px;object-fit:cover}
 #ui .chat.side{left:798px;top:140px;transform:scale(.845);transform-origin:0 0}
+/* 完整版：開始鈕與說明列 */
+#solo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:none;gap:10px;justify-items:center;max-width:calc(100vw - 24px)}
+#solo.ready,#solo.open,#solo.scan{display:grid}
+#solo p{margin:0;padding:7px 14px;border-radius:8px;background:#07121ce8;color:#dbeaf3;font-size:16px;text-align:center}
+#solo .begin{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+#solo.ready .begin{display:flex}
+#solo.open{bottom:auto;top:12px;pointer-events:none}
+.solo .poll .row{cursor:pointer}
+#solo button{min-height:50px;padding:10px 18px;font-size:17px;background:#102439f2}
+#solo [data-from=film]{background:var(--jade);color:#052324}
+.solo main[data-scene=ready]~#pad,.solo main[data-scene=ready]~#keyhint{display:none}
+body:has(#solo.scan) #pad{display:none}
+@media(max-height:500px){#solo{bottom:6px;gap:6px}#solo p{font-size:13px;padding:4px 10px}#solo button{min-height:42px;padding:6px 12px;font-size:14px}}

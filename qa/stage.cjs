@@ -70,7 +70,7 @@ require('./common.cjs')(async({cmd,post,page,wait,key,base,snapshot,assert,story
  const swipe=(a,b)=>m.evaluate(([a,b])=>{const t=x=>new Touch({identifier:1,target:document.body,clientX:x,clientY:200});document.body.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(a)],changedTouches:[t(a)]}));document.body.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[t(b)]}))},[a,b])
  await swipe(600,300);await mat('p2');await swipe(600,300);await mat('p3');await swipe(300,600);await mat('p2');await nx.tap();await mat('p3');await wait(200);await Lf();await mat('p2');await wait(200);await R();await mat('p3');await wait(200);await R();await mat('p4');await wait(200);await Lf();await mat('p3');await wait(2000);await m.screenshot({path:dir+'P手機控制.jpg'})
  await m.setViewportSize({width:390,height:844});await wait(300);await m.touchscreen.tap(60,420);await mat('p2');await wait(200);await m.touchscreen.tap(330,420);await mat('p3');await wait(300);await m.screenshot({path:dir+'Q手機直式.jpg'})
- await m.goto(base+'/report/');await m.touchscreen.tap(300,300);assert.equal(await m.evaluate(()=>GZReport.page),2);await m.touchscreen.tap(60,300);assert.equal(await m.evaluate(()=>GZReport.page),1)
+ await m.goto(base+'/report/?slides');await m.touchscreen.tap(300,300);assert.equal(await m.evaluate(()=>GZReport.page),2);await m.touchscreen.tap(60,300);assert.equal(await m.evaluate(()=>GZReport.page),1)
  await m.goto(base+'/control#'+key);await mat('p3');await m.screenshot({path:dir+'R手機控制頁.jpg'});await m.locator('[data-a=next]').tap();await mat('p4')
  const v=await mob.newPage();await v.goto(base+'/screen');await wait(600)
  // 沒有通行碼的人打不開提詞、也不能換頁
