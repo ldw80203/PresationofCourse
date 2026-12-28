@@ -12,7 +12,7 @@ const ended=()=>story.findIndex(x=>x.id===state.scene)>=story.findIndex(x=>x.id=
 const elapsed=()=>Math.max(0,(Date.now()+offset-state.start)/1000)
 const scene=()=>story.find(x=>x.id===state.scene)
 const left=()=>Math.max(0,Math.ceil((state.end-Date.now()-offset)/1000))
-const fmt=(n,r)=>n===null?'未投票':'ABC'[n]+'　'+choices(r)[n]
+const fmt=(n,r)=>n===null?'未投票':'ABCD'[n]+'　'+choices(r)[n]
 const name=()=>({ready:'準備放映',scan:'掃碼加入',tie:'等待講者決定',compare:'兩輪對照',result:'第二輪結果'})[state.scene]||(scene().slide?'簡報第 '+scene().slide+' 頁':'')||state.scene+'　'+(scene().who||'報告')
 function play(buffer,delay=0){
  const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination)
@@ -154,7 +154,7 @@ function slide(){
 function guide(){
  const box=$('#solo'),{scene:id,open}=state
  box.className=id==='ready'?'ready':open?'open':id==='scan'?'scan':''
- box.querySelector('p').textContent=id==='ready'?'完整報告：影片約 3 分鐘，接著 22 頁簡報。手機請橫拿。':open?'點 A、B、C 試投（上台時由全班投）':id==='scan'?'上台時，全班在這裡掃碼加入':''
+ box.querySelector('p').textContent=id==='ready'?'完整報告：影片約 3 分鐘，接著 22 頁簡報。手機請橫拿。':open?'點 '+(state.round===2?'A、B、C、D':'A、B、C')+' 試投（上台時由全班投）':id==='scan'?'上台時，全班在這裡掃碼加入':''
 }
 function readKey(){
  const key=location.hash.slice(1)||sessionStorage.getItem('key')||localStorage.getItem('key')
@@ -185,7 +185,7 @@ function cue(){
 const LINES=['你們這組，全都是垃圾！','報告？叫他們做就好啦！','這種系，誰想讀啊……']
 function initPhone(){
  document.title='【爆料】系上阿哲喝醉狂罵同學'
- main.innerHTML='<div id="post"><header><b class="play"></b><strong id="site">影音台</strong><span>⌕</span></header><div id="clip">'+LINES.map((x,i)=>'<div class="shot" style="--i:'+i+'"><img src="assets/clip'+(i+1)+'.webp" alt=""><q>'+x+'</q></div>').join('')+'<div class="off"></div><span class="tag"></span><div class="bar"><u></u></div></div><div class="info"><h1></h1><i id="views"></i><div class="acts"><span>讚</span><span>分享</span><span class="flag">檢舉</span></div><div class="chan"><b>爆</b><div>校園爆料站<small>2.1 萬位訂閱者</small></div></div><div class="talk"><p><b>匿名同學</b>天啊，真的是他？</p><p><b>系上學妹</b>他平常都是裝的吧</p><p><b>路過的人</b>已經傳到班群了</p></div></div></div><section><h2>影片載入中…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(1).map((x,i)=>'<button><em>'+'ABC'[i]+'</em>'+x+'</button>').join('')+'</div><footer>企業倫理課堂作品，人物與影片皆為 AI 虛構。<br>匿名互動，不收集個人資料。</footer></section>'
+ main.innerHTML='<div id="post"><header><b class="play"></b><strong id="site">影音台</strong><span>⌕</span></header><div id="clip">'+LINES.map((x,i)=>'<div class="shot" style="--i:'+i+'"><img src="assets/clip'+(i+1)+'.webp" alt=""><q>'+x+'</q></div>').join('')+'<div class="off"></div><span class="tag"></span><div class="bar"><u></u></div></div><div class="info"><h1></h1><i id="views"></i><div class="acts"><span>讚</span><span>分享</span><span class="flag">檢舉</span></div><div class="chan"><b>爆</b><div>校園爆料站<small>2.1 萬位訂閱者</small></div></div><div class="talk"><p><b>匿名同學</b>天啊，真的是他？</p><p><b>系上學妹</b>他平常都是裝的吧</p><p><b>路過的人</b>已經傳到班群了</p></div></div></div><section><h2>影片載入中…</h2><div id="target"></div><div id="first"></div><div id="feedback"></div><div id="ballot" hidden>'+choices(2).map((x,i)=>'<button><em>'+'ABCD'[i]+'</em>'+x+'</button>').join('')+'</div><footer>企業倫理課堂作品，人物與影片皆為 AI 虛構。<br>匿名互動，不收集個人資料。</footer></section>'
  document.querySelectorAll('#ballot button').forEach((b,i)=>b.onclick=async()=>{
  const round=state.round,sid=session
  try{const p=await vote(sid,i,round);if(sid===session&&state.round===round){me=p;phone()}}
@@ -223,15 +223,15 @@ function phone(){
  $('#target').textContent=open?scene().target:''
  $('#first').textContent=open&&round===2?'老實選，這是匿名的':''
  const v=me.votes[round-1]
- $('#feedback').innerHTML=manual?'講者正在手動演練':open?'第 '+round+' 輪　<b class="clock">'+left()+' 秒</b>　'+(v===null?'請選擇':'已選 '+('ABC'[v])+'，可改選'):id==='tie'?'平手或零票，等待講者決定':ended()?'第一輪　'+fmt(me.votes[0],1)+'<br>第二輪　'+fmt(me.votes[1],2):scene()?.branch!==undefined?'第一輪決定　'+choices(1)[state.route]:'請看大螢幕，投票時選項會出現在這裡。'
+ $('#feedback').innerHTML=manual?'講者正在手動演練':open?'第 '+round+' 輪　<b class="clock">'+left()+' 秒</b>　'+(v===null?'請選擇':'已選 '+('ABCD'[v])+'，可改選'):id==='tie'?'平手或零票，等待講者決定':ended()?'第一輪　'+fmt(me.votes[0],1)+'<br>第二輪　'+fmt(me.votes[1],2):scene()?.branch!==undefined?'第一輪決定　'+choices(1)[state.route]:'請看大螢幕，投票時選項會出現在這裡。'
  $('#ballot').hidden=!open||manual
- document.querySelectorAll('#ballot button').forEach((b,i)=>{if(open)b.lastChild.textContent=choices(round)[i];b.disabled=!online;b.setAttribute('aria-pressed',v===i)})
+ document.querySelectorAll('#ballot button').forEach((b,i)=>{if(open){const x=choices(round)[i];b.hidden=!x;b.lastChild.textContent=x||''};b.disabled=!online;b.setAttribute('aria-pressed',v===i)})
 }
 function initControl(){
  const key=readKey()||prompt('請輸入通行碼');sessionStorage.setItem('key',key)
  const btn=(a,l)=>'<button data-a="'+a+'">'+l+'</button>'
  const inputs=labels=>labels.map(x=>'<label>'+x+'<input type="number" min="0" max="9999" value="0"></label>').join('')
- main.innerHTML='<small>歸 零　／　講者控制台</small><h2></h2><p id="stats"></p><section class="go">'+btn('prev','‹ 上一步')+btn('next','下一步 ›')+'</section><section>'+btn('start1','開始首輪')+btn('start2','開始第二輪')+btn('stop','結束投票')+'</section><h3>第一輪指定結果</h3><section>'+choices(1).map((x,i)=>btn('route'+i,'ABC'[i]+'　'+x)).join('')+'</section><h3>手動演練</h3><section>'+btn('minus','−')+inputs(['觀看人數'])+btn('plus','＋')+inputs(['首輪 A','首輪 B','首輪 C'])+'</section><section>'+inputs(['第二輪 A','第二輪 B','第二輪 C'])+'</section><p>加減立即套用整組數字。</p><section>'+btn('manual','套用手動數字')+btn('live','切回連線')+btn('reset','重設')+'</section><p id="error"></p>'
+ main.innerHTML='<small>歸 零　／　講者控制台</small><h2></h2><p id="stats"></p><section class="go">'+btn('prev','‹ 上一步')+btn('next','下一步 ›')+'</section><section>'+btn('start1','開始首輪')+btn('start2','開始第二輪')+btn('stop','結束投票')+'</section><h3>第一輪指定結果</h3><section>'+choices(1).map((x,i)=>btn('route'+i,'ABC'[i]+'　'+x)).join('')+'</section><h3>手動演練</h3><section>'+btn('minus','−')+inputs(['觀看人數'])+btn('plus','＋')+inputs(['首輪 A','首輪 B','首輪 C'])+'</section><section>'+inputs(['第二輪 A','第二輪 B','第二輪 C','第二輪 D'])+'</section><p>加減立即套用整組數字。</p><section>'+btn('manual','套用手動數字')+btn('live','切回連線')+btn('reset','重設')+'</section><p id="error"></p>'
  main.onclick=async e=>{
  let a=e.target.dataset.a,value
  if(!a)return

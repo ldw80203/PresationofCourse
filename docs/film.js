@@ -41,7 +41,7 @@ function marks(list,t){
 }
 
 // 投票長條：票數變動時平滑伸長，旁邊跳出「+幾票」
-const bars=[0,1].map(()=>[0,1,2].map(()=>({n:0,shown:0,add:0,at:-9})))
+const bars=[1,2].map(r=>choices(r).map(()=>({n:0,shown:0,add:0,at:-9})))
 let clock=0
 function bar(r,i,n,most,now){
  const b=bars[r][i]
@@ -121,11 +121,11 @@ function overlay(s,t,v,demo){
  const flag=demo?'　示意':v.manual?'　手動演練':''
  if(s.round){
  const seconds=Math.max(0,Math.ceil((demo?6:s.seconds)-t))
- const votes=v.rounds[s.round-1],cast=votes[0]+votes[1]+votes[2],most=Math.max(1,v.count,cast),now=performance.now()/1000
- const rows=s.choices.map((c,i)=>{const b=bar(s.round-1,i,votes[i],most,now);return '<div class="row"><i style="width:'+b.width+'%"></i><em>'+'ABC'[i]+'</em><span>'+c+'</span><b style="transform:scale('+b.scale+')">'+votes[i]+' 票</b>'+b.plus+'</div>'}).join('')
+ const votes=v.rounds[s.round-1],cast=votes.reduce((a,b)=>a+b),most=Math.max(1,v.count,cast),now=performance.now()/1000
+ const rows=s.choices.map((c,i)=>{const b=bar(s.round-1,i,votes[i],most,now);return '<div class="row"><i style="width:'+b.width+'%"></i><em>'+'ABCD'[i]+'</em><span>'+c+'</span><b style="transform:scale('+b.scale+')">'+votes[i]+' 票</b>'+b.plus+'</div>'}).join('')
  clock=now
  const head='<div class="ballotHead"><div><b>'+s.target+'</b><br><strong class="'+(seconds<=5?'hurry':'')+'">剩餘 '+seconds+' 秒</strong><br>已投 '+cast+'／'+v.count+' 人<span style="white-space:nowrap">'+flag+'</span></div><figure><img src="qr.svg"><figcaption>還沒加入？掃這裡</figcaption></figure></div>'
- return '<div class="panel poll ballot">'+head+rows+'</div>'
+ return '<div class="panel poll ballot'+(s.choices.length>3?' tight':'')+'">'+head+rows+'</div>'
  }
  if(s.press&&t>=s.press[0]&&t<s.press[2]){
  const u=Math.max(0,(s.press[1]-t)/(s.press[1]-s.press[0]))
@@ -187,7 +187,7 @@ function overlay(s,t,v,demo){
  (t>=s.savedAt?'<footer>檔案已存到每個人的手機</footer>':'')+'</div>'+copies
  }
  case 'scan':return full(s.line+'<img src="qr.svg"><b class="accent">'+v.count+' 次觀看　掃碼打開影片'+flag+'</b>')
- case 'compare':return full('<div class="columns">'+s.titles.map((title,r)=>'<section><h2>'+title+'</h2>'+choices(r+1).map((x,i)=>'<div class="row"><em>'+'ABC'[i]+'</em><span>'+x+'</span><b>'+v.rounds[r][i]+' 票</b></div>').join('')+'</section>').join('')+'</div>'+flag)
+ case 'compare':return full('<div class="columns">'+s.titles.map((title,r)=>'<section><h2>'+title+'</h2>'+choices(r+1).map((x,i)=>'<div class="row"><em>'+'ABCD'[i]+'</em><span>'+x+'</span><b>'+v.rounds[r][i]+' 票</b></div>').join('')+'</section>').join('')+'</div>'+flag)
  case 'result':return '<div class="center responses">'+s.rows.map(([at,i,line])=>'<div style="visibility:'+(t>=at?'visible':'hidden')+'"><b>'+v.rounds[1][i]+'</b> '+line+'</div>').join('')+'</div>'
  }
  return ''

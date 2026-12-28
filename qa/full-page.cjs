@@ -11,11 +11,11 @@ const run=async({b,base,assert,wait,snapshot})=>{
  await wait(600);for(const [p,n] of [[pc,'電腦'],[ph,'橫拿'],[up,'直拿']])await p.screenshot({path:dir+n+'_開始.jpg'})
  const walk=async(p,name,skip,pick)=>{
  await p.locator('[data-from=film]').click();await at(p,'1a',30000);assert.equal(await p.textContent('#sound'),'靜音')
- const seen=['1a']
+ const seen=['1a'],choice=now=>now==='8d'&&name==='電腦'?3:pick   // 電腦那位第二輪點新的第四個選項
  for(let i=0;i<60;i++){
  const now=await scene(p);if(now==='p23')break
  if(now==='scan'){await wait(400);await p.screenshot({path:dir+name+'_'+now+'.jpg'})}
- if(now==='6c'||now==='8d'){const r=await p.locator('.poll .row').nth(pick).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;await (name==='橫拿'?p.touchscreen.tap(x,y):p.mouse.click(x,y));await wait(700);assert.equal(JSON.parse(await p.getAttribute('main','data-rounds'))[now==='6c'?0:1][pick],1);assert.equal(await scene(p),now,'投票不可換頁');await p.screenshot({path:dir+name+'_'+now+'.jpg'})}
+ if(now==='6c'||now==='8d'){const r=await p.locator('.poll .row').nth(choice(now)).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;await (name==='橫拿'?p.touchscreen.tap(x,y):p.mouse.click(x,y));await wait(700);assert.equal(JSON.parse(await p.getAttribute('main','data-rounds'))[now==='6c'?0:1][choice(now)],1);assert.equal(await scene(p),now,'投票不可換頁');await p.screenshot({path:dir+name+'_'+now+'.jpg'})}
  await skip(p);await p.waitForFunction(x=>document.querySelector('main').dataset.scene!==x,now,{timeout:9000});seen.push(await scene(p));await wait(120)
  if(['p2','p11'].includes(seen.at(-1))){await wait(1800);await p.screenshot({path:dir+name+'_'+seen.at(-1)+'.jpg'})}
  }

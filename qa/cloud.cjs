@@ -10,7 +10,7 @@ const srv=spawn(process.execPath,['server.js'],{env:{...process.env,K_SERVICE:'q
  const [screen,cue,control,ph1,ph2]=await Promise.all([open('screen#'+key,1920,1080),open('cue#'+key,1280,720),open('control#'+key,1100,800),open('',390,844),open('',390,844)])
  await screen.waitForSelector('main[data-count="2"]',{state:'attached'})
  await control.click('[data-a=start1]');await ph1.locator('#ballot button').nth(2).click();await ph2.locator('#ballot button').nth(2).click()
- await screen.waitForSelector('main[data-rounds="[[0,0,2],[0,0,0]]"]',{state:'attached'})
+ await screen.waitForSelector('main[data-rounds="[[0,0,2],[0,0,0,0]]"]',{state:'attached'})
  await control.click('[data-a=stop]');await screen.waitForSelector('main[data-scene="7C"]',{state:'attached'})
  for(let i=0;i<40&&!(await screen.$('main[data-scene="p11"]'));i++){await control.click('[data-a=next]');await wait(120)}
  await screen.waitForSelector('main[data-scene="p11"]',{state:'attached'})

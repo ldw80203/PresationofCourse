@@ -32,39 +32,39 @@ require('./common.cjs')(async({cmd,post,base,story,page,wait,key,snapshot,assert
  const result=route.indexOf(story.find(x=>x.screen==='result').id)
  const afterVote=async()=>{
  for(const id of route.slice(second+1,result+1)){await cmd('next');await at(id)}
- const [a,b,c]=(await snapshot()).rounds[1]
- const target=[c+' 個人，告訴了我。',a+' 個人，看過了，沒有說。',b+' 個人，又傳了出去。']
- await screen.waitForFunction(()=>document.querySelectorAll('.responses>div').length===3&&[...document.querySelectorAll('.responses>div')].every(el=>getComputedStyle(el).visibility==='visible'),null,{timeout:6000})
+ const [a,b,c,d]=(await snapshot()).rounds[1]
+ const target=[c+' 個人，告訴了我。',a+' 個人，看過了，沒有說。',b+' 個人，又傳了出去。',d+' 個人，跟著笑我。']
+ await screen.waitForFunction(()=>document.querySelectorAll('.responses>div').length===4&&[...document.querySelectorAll('.responses>div')].every(el=>getComputedStyle(el).visibility==='visible'),null,{timeout:6000})
  assert.deepEqual(await screen.locator('.responses>div').allTextContents(),target)
- console.log('C/A/B',c,a,b,'PASS')
+ console.log('C/A/B/D',c,a,b,d,'PASS')
  }
- assert.deepEqual(await phone.locator('#ballot button em').allTextContents(),['A','B','C'])
+ assert.deepEqual(await phone.locator('#ballot button:visible em').allTextContents(),['A','B','C'])
  const labels=async r=>{
  const options=story.find(x=>x.round===r).choices
- assert.deepEqual(await phone.locator('#ballot button').allTextContents(),options.map((x,i)=>'ABC'[i]+x))
+ assert.deepEqual(await phone.locator('#ballot button:visible').allTextContents(),options.map((x,i)=>'ABCD'[i]+x))
  await screen.waitForFunction(list=>list.every(x=>document.querySelector('#ui').textContent.includes(x)),options)
  }
  await labels(1)
  const choose=async n=>{await phone.locator('#ballot button').nth(n).click();await phone.locator('#ballot button').nth(n).and(phone.locator('[aria-pressed=true]')).waitFor({timeout:3500})}
  await phone.getByText(story.find(x=>x.round===1).target).waitFor();await choose(1);await choose(0)
  await batch(59,i=>vote(i,1,i%3))
- await check([[20,20,20],[0,0,0]])
+ await check([[20,20,20],[0,0,0,0]])
  await phone.reload();await phone.locator('#ballot button[aria-pressed=true]').waitFor()
  assert.equal((await snapshot()).count,60)
- await choose(1);await check([[19,21,20],[0,0,0]])
+ await choose(1);await check([[19,21,20],[0,0,0,0]])
  await shot('first-vote')
  await advance('7B')
  await join(60);assert.equal((await snapshot()).count,61)
  for(const id of route.slice(route.indexOf('7B')+1,second+1))await advance(id)
  await phone.getByText(/老實選，這是匿名的/).waitFor({timeout:4000})
- await phone.getByText(story.find(x=>x.round===2).target).waitFor();await labels(2);await batch(59,i=>vote(i,2,i<=9?(i+1)%3:i%3))
+ await phone.getByText(story.find(x=>x.round===2).target).waitFor();await labels(2);await choose(3);await check([[19,21,20],[0,0,0,1]]);await post('vote',{...user(1),round:2,vote:4},409);await batch(59,i=>vote(i,2,i<=9?(i+1)%3:i%3))
  await vote(60,2,0);await choose(2)
- await check([[19,21,20],[20,20,21]])
- await choose(1);await check([[19,21,20],[20,21,20]])
+ await check([[19,21,20],[20,20,21,0]])
+ await choose(1);await check([[19,21,20],[20,21,20,0]])
  await phone.reload();await phone.getByText(/老實選，這是匿名的/).waitFor()
  await phone.context().setOffline(true);await wait(520);await phone.context().setOffline(false)
  await phone.reload();await phone.getByText(/老實選，這是匿名的/).waitFor()
- await choose(2);await check([[19,21,20],[20,20,21]])
+ await choose(2);await check([[19,21,20],[20,20,21,0]])
  await shot('second-vote');await shot('second-vote',screen);await shot('control',control)
  await afterVote();await join(61);for(const id of route.slice(result+1))await advance(id)
  assert.equal((await snapshot()).count,62)
@@ -84,9 +84,9 @@ require('./common.cjs')(async({cmd,post,base,story,page,wait,key,snapshot,assert
  await batch(60,register)
  await screen.waitForSelector('main[data-count="60"]');await wait(40)
  console.log('60 SSE ms',Date.now()-start)
- await cmd('start',1);await batch(60,i=>cast(i,1,i%3));await check([[20,20,20],[0,0,0]])
+ await cmd('start',1);await batch(60,i=>cast(i,1,i%3));await check([[20,20,20],[0,0,0,0]])
  await cmd('stop');await at('tie');await cmd('route',0);await at('7A')
- await cmd('start',2);await batch(60,i=>cast(i,2,(i+1)%3));await check([[20,20,20],[20,20,20]])
+ await cmd('start',2);await batch(60,i=>cast(i,2,(i+1)%4));await check([[20,20,20],[15,15,15,15]])
  await afterVote();await shot('second-tie',screen)
  for(const ac of streams)ac.abort()
  for(const [r,id] of ['7A','7B','7C'].entries()){
@@ -99,13 +99,13 @@ require('./common.cjs')(async({cmd,post,base,story,page,wait,key,snapshot,assert
  const clickAction=async a=>Promise.all([control.waitForResponse(r=>r.url().endsWith('/command')&&r.status()===200),control.click('[data-a='+a+']')])
  await clickAction('plus');assert.equal((await snapshot()).count,1)
  await clickAction('minus');assert.equal((await snapshot()).count,0)
- for(const [i,n] of [72,12,40,20,32,16,24].entries())await control.locator('input').nth(i).fill(String(n))
- await clickAction('manual');await check([[12,40,20],[32,16,24]])
+ for(const [i,n] of [72,12,40,20,32,16,24,9].entries())await control.locator('input').nth(i).fill(String(n))
+ await clickAction('manual');await check([[12,40,20],[32,16,24,9]])
  for(const id of route){
  await cmd('next');await at(id)
  if(id===route[result]){
  await screen.locator('.responses b').last().waitFor()
- assert.deepEqual(await screen.locator('.responses b').allTextContents(),['24','32','16'])
+ assert.deepEqual(await screen.locator('.responses b').allTextContents(),['24','32','16','9'])
  }
  }
  await shot('manual',screen)

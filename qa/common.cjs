@@ -29,7 +29,7 @@ module.exports=async function(fn){
  const snapshot=async()=>{
  const controller=new AbortController(),r=await fetch(base+'/events',{signal:controller.signal})
  const packet=(await r.body.getReader().read()).value;controller.abort()
- return JSON.parse(new TextDecoder().decode(packet).slice(6))
+ return JSON.parse(new TextDecoder().decode(packet).split('\n\n').filter(x=>x.startsWith('data: ')).at(-1).slice(6))   // 一次可能收到兩則，取最新的
  }
  await fn({cmd,post,story,page,wait,base,errors,key,snapshot,assert,fs,preview})
  console.log('console errors',errors);assert.deepEqual(errors,[])

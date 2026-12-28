@@ -2,7 +2,7 @@
 import {story} from './film.js'
 const at=id=>story.findIndex(x=>x.id===id),last=story.at(-1).id
 let s={session:'solo',scene:'ready',route:0,start:Date.now(),end:0,round:0,open:false},votes=[null,null],timer,update
-const count=v=>[0,1,2].map(i=>v===i?1:0)
+const count=(v,r)=>story.find(x=>x.round===r+1).choices.map((_,i)=>v===i?1:0)
 const publish=()=>update({...s,count:1,real:1,manual:false,rounds:votes.map(count),now:Date.now()})
 function go(id){
  clearTimeout(timer)

@@ -261,3 +261,9 @@ nav.show~#pad,#pad:focus-within{opacity:1;pointer-events:auto}
 .solo main[data-scene=ready]~#pad,.solo main[data-scene=ready]~#keyhint{display:none}
 body:has(#solo.scan) #pad{display:none}
 @media(max-height:500px){#solo{bottom:6px;gap:6px}#solo p{font-size:13px;padding:4px 10px}#solo button{min-height:42px;padding:6px 12px;font-size:14px}}
+/* 第二輪有四個選項：大螢幕收緊，手機不用捲動就看得到最後一個 */
+#ui .ballot.tight .row{padding:7px 18px;margin-top:8px}
+.ballot.tight .ballotHead{margin-bottom:8px}
+.ballot.tight .ballotHead img{width:214px;height:214px}
+#ballot button[hidden]{display:none}
+@media(max-height:760px){.voting #clip{aspect-ratio:auto;width:100%;height:clamp(88px,calc(100dvh - 512px),56.25vw)}.voting+section h2{margin:6px 0 2px}.voting+section #feedback{margin-bottom:8px}.voting+section #first{margin:2px 0}.voting+section #ballot button{min-height:52px;padding:8px 12px;margin-bottom:8px}}

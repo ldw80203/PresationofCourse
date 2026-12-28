@@ -21,7 +21,7 @@ require('./common.cjs')(async({cmd,page,story,assert,wait,snapshot,fs,post})=>{
  }
  }
  const s=await snapshot()
- assert.deepEqual(s.rounds,[[0,1,0],[0,0,1]])
+ assert.deepEqual(s.rounds,[[0,1,0],[0,0,1,0]])
  console.log('total seconds',log.reduce((a,b)=>a+b.seconds,0),'wall',(Date.now()-begin)/1000)
  fs.writeFileSync('qa/full.json',JSON.stringify(log,null,2))
 })

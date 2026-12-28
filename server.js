@@ -8,6 +8,7 @@ if(key.length<16)throw Error('雲端模式需要至少 16 字的 CONTROL_KEY')
 const SITE=process.env.SITE_ORIGIN||''            // 放畫面的網站，例如 https://xxx.github.io
 const MAX_PEOPLE=1000,END='compare'
 const {scenes:story}=JSON.parse(fs.readFileSync('docs/story.json','utf8'))
+const OPTIONS=[1,2].map(r=>story.find(x=>x.round===r).choices.length)   // 兩輪各有幾個選項
 const types={js:'text/javascript',mjs:'text/javascript',html:'text/html; charset=utf-8',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',wav:'audio/wav'}
 const files=new Map()
 function load(dir,prefix){
@@ -30,9 +31,9 @@ function reset(){
 }
 reset()
 function snapshot(){
- const rounds=[[0,0,0],[0,0,0]]
+ const rounds=OPTIONS.map(n=>Array(n).fill(0))
  for(const p of people.values())p.votes.forEach((v,k)=>{if(v!==null)rounds[k][v]++})
- return {...s,count:manual?.[0]??people.size,rounds:manual?[manual.slice(1,4),manual.slice(4,7)]:rounds,manual:!!manual,real:people.size,now:Date.now()}
+ return {...s,count:manual?.[0]??people.size,rounds:manual?[manual.slice(1,1+OPTIONS[0]),manual.slice(1+OPTIONS[0])]:rounds,manual:!!manual,real:people.size,now:Date.now()}
 }
 function publish(){
  const msg='data: '+JSON.stringify(snapshot())+'\n\n'
@@ -65,7 +66,7 @@ function control({action,value,from}){
  if(from!==undefined&&from!==s.scene)return true
  switch(action){
  case 'reset':reset();break
- case 'manual':if(!Array.isArray(value)||value.length!==7||!value.every(n=>Number.isInteger(n)&&n>=0&&n<=9999))return false
+ case 'manual':if(!Array.isArray(value)||value.length!==1+OPTIONS[0]+OPTIONS[1]||!value.every(n=>Number.isInteger(n)&&n>=0&&n<=9999))return false
  manual=value;break
  case 'live':manual=null;break
  case 'route':if(![0,1,2].includes(value)||s.round!==1)return false
@@ -122,7 +123,7 @@ const server=http.createServer(async(req,res)=>{
  if(ended()||people.size>=MAX_PEOPLE)return send({},409)
  p={number:people.size+1,votes:[null,null]};people.set(b.id,p);publish()
  }
- }else if(req.url==='/vote'&&p&&s.open&&s.round===b.round&&Date.now()<s.end&&!manual&&[0,1,2].includes(b.vote)){
+ }else if(req.url==='/vote'&&p&&s.open&&s.round===b.round&&Date.now()<s.end&&!manual&&Number.isInteger(b.vote)&&b.vote>=0&&b.vote<OPTIONS[s.round-1]){
  p.votes[s.round-1]=b.vote;publish()
  }else return send({},409)
  send(p)
